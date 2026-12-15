@@ -25,6 +25,23 @@ jobs:
           curl -fSL https://twy.name -o www/file_handler.css
           curl -fSL https://twy.name -o www/file_handler.js
           sed -i 's|\.\./||g' www/index.html
+          cat << 'EOF' >> www/index.html
+          <div style="position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;text-align:center;">
+            <label style="display:block;background:#1a73e8;color:#fff;padding:14px;border-radius:8px;font-family:sans-serif;font-weight:bold;">
+              Selecionar global-metadata.dat
+              <input type="file" id="mobilePicker" style="display:none;" />
+            </label>
+          </div>
+          <script>
+            document.getElementById('mobilePicker').addEventListener('change', function(e) {
+              if (!e.target.files.length) return;
+              const dt = new DataTransfer();
+              dt.items.add(e.target.files[0]);
+              const dropTarget = document.querySelector('[ondrop], .drop-zone, body');
+              dropTarget.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }));
+            });
+          </script>
+          EOF
 
       - name: Configurar Capacitor e Android
         run: |
