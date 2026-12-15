@@ -1,25 +1,46 @@
 name: Build Android APK
 on: [workflow_dispatch, push]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: 17
-      - run: |
-          npm install
-          npm run build
+
+      - name: Preparar arquivos web e dependencias offline
+        run: |
+          mkdir -p www
+          cp index.html *.js www/
+          curl -sO https://twy.name
+          curl -sO https://twy.name
+          curl -sO https://twy.name
+          curl -sO https://twy.name
+          mv aes.js byte_reader.js file_handler.css file_handler.js www/
+          sed -i 's|\.\./||g' www/index.html
+
+      - name: Configurar Capacitor e Android
+        run: |
+          npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "MetadataParser" "com.twy.metadataparser" --web-dir dist
+          npx cap init "MetadataParser" "com.twy.metadataparser" --web-dir www
           npx cap add android
           npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: MetadataParser-APK
