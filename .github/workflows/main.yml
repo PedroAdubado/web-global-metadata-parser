@@ -20,12 +20,12 @@ jobs:
         run: |
           mkdir -p www
           cp index.html *.js www/
-          curl -sO https://twy.name
-          curl -sO https://twy.name
-          curl -sO https://twy.name
-          curl -sO https://twy.name
-          mv aes.js byte_reader.js file_handler.css file_handler.js www/
+          curl -fSL https://twy.name -o www/aes.js
+          curl -fSL https://twy.name -o www/byte_reader.js
+          curl -fSL https://twy.name -o www/file_handler.css
+          curl -fSL https://twy.name -o www/file_handler.js
           sed -i 's|\.\./||g' www/index.html
+
 
       - name: Configurar Capacitor e Android
         run: |
