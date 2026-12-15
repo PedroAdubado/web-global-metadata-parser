@@ -9,12 +9,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: 17
+          java-version: 21
 
       - name: Preparar arquivos web e dependencias offline
         run: |
@@ -25,7 +25,6 @@ jobs:
           curl -fSL https://twy.name -o www/file_handler.css
           curl -fSL https://twy.name -o www/file_handler.js
           sed -i 's|\.\./||g' www/index.html
-
 
       - name: Configurar Capacitor e Android
         run: |
@@ -39,7 +38,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
