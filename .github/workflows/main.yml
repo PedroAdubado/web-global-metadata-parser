@@ -27,18 +27,27 @@ jobs:
           sed -i 's|\.\./||g' www/index.html
           cat << 'EOF' >> www/index.html
           <div style="position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;text-align:center;">
-            <button id="btnMobileSelect" style="width:100%;background:#1a73e8;color:#fff;border:none;padding:15px;border-radius:8px;font-size:16px;font-weight:bold;">
+            <label style="display:block;width:100%;background:#1a73e8;color:#fff;padding:15px 0;border-radius:8px;font-family:sans-serif;font-size:16px;font-weight:bold;">
               Selecionar global-metadata.dat
-            </button>
+              <input type="file" id="androidFileInput" style="display:none;" />
+            </label>
           </div>
           <script>
-            document.getElementById('btnMobileSelect').addEventListener('click', function() {
-              const nativeInput = document.querySelector('input[type="file"]');
-              if (nativeInput) {
-                nativeInput.click();
-              } else {
-                alert('Erro: file_handler.js não criou o seletor de arquivos.');
+            document.getElementById('androidFileInput').addEventListener('change', function(e) {
+              const file = e.target.files[0];
+              if (!file) return;
+              const existingInput = document.querySelector('input[type="file"]:not(#androidFileInput)');
+              if (existingInput) {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                existingInput.files = dt.files;
+                existingInput.dispatchEvent(new Event('change', { bubbles: true }));
+                return;
               }
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              const target = document.getElementById('drop-area') || document.querySelector('.drop-area, #dropzone, body');
+              target.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }));
             });
           </script>
           EOF
